@@ -4,7 +4,7 @@ import { Grid, Gift, Heart, BookOpen, Newspaper, Quote, GraduationCap, Zap } fro
 export const templateCategories = [
   {
     name: 'All Templates',
-    templates: Array.from({ length: 63 }, (_, i) => `template_${String(i + 1).padStart(2, '0')}`).filter(id => id !== 'template_30' && id !== 'template_31')
+    templates: Array.from({ length: 66 }, (_, i) => `template_${String(i + 1).padStart(2, '0')}`).filter(id => id !== 'template_30' && id !== 'template_31')
   },
   {
     name: 'Birthday',
@@ -12,7 +12,7 @@ export const templateCategories = [
   },
   {
     name: 'Wedding & Romance',
-    templates: ['template_28', 'template_38', 'template_40']
+    templates: ['template_28', 'template_38', 'template_40', 'template_64', 'template_65', 'template_66']
   },
   {
     name: 'Magazine & Fashion',

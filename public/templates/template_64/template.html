@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=794, initial-scale=1.0">
+  <title>The Wedding Post - Getting Married</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&amp;family=Playfair+Display:wght@700;900&amp;family=Dancing+Script:wght@600;700&amp;display=swap" rel="stylesheet">
+  <style>
+
+    :root {
+      --paper-bg: #f4f1e9;
+      --ink-color: #1a1a1a;
+      --font-black: 'UnifrakturCook', 'Old English Text MT', serif;
+      --font-serif: 'Georgia', 'Times New Roman', serif;
+      --font-display: 'Playfair Display', 'Georgia', serif;
+      --font-script: 'Dancing Script', cursive;
+      --font-sans: 'Impact', 'Haettenschweiler', 'Arial Narrow Bold', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #ddd;
+      font-family: var(--font-serif);
+      color: var(--ink-color);
+      overflow: hidden;
+    }
+
+    .poster-scale-container {
+      width: 794px; height: 1123px; overflow: hidden;
+      background: var(--paper-bg);
+      border: 1px solid #d8d4c9;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      padding: 34px 42px 28px;
+      display: flex; flex-direction: column;
+      position: absolute; top: 0; left: 0; right: 0; margin: 0 auto;
+    }
+
+    .poster-scale-container::before {
+      content: "";
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      opacity: 0.18;
+      background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%25" height="100%25" filter="url(%23n)"/></svg>');
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    [data-editable="text"] { outline: none; cursor: text; transition: background-color 0.2s ease; position: relative; z-index: 5; }
+    [data-editable="text"]:hover { background-color: rgba(26, 26, 26, 0.05); border-radius: 2px; }
+    [data-editable="text"]:focus { background-color: rgba(26, 26, 26, 0.08); border-radius: 2px; }
+
+    .masthead {
+      font-family: var(--font-black);
+      font-size: 60px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.05;
+      letter-spacing: 1px;
+      position: relative; z-index: 5;
+    }
+
+    .rule-thin { border-top: 1px solid var(--ink-color); margin: 7px 0; position: relative; z-index: 5; }
+    .rule-thick { border-top: 4px solid var(--ink-color); border-bottom: 1px solid var(--ink-color); height: 5px; margin: 7px 0; position: relative; z-index: 5; }
+
+    .dateline {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-serif); font-size: 15px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      position: relative; z-index: 5;
+    }
+
+    .headline {
+      font-family: var(--font-sans);
+      text-align: center; text-transform: uppercase;
+      line-height: 0.9; letter-spacing: 0;
+      margin: 12px 0 4px;
+      position: relative; z-index: 5;
+    }
+    .headline .hl-names { font-size: 70px; display: block; }
+    .headline .hl-sub { font-size: 62px; display: block; }
+
+    .subhead {
+      font-family: var(--font-serif); font-weight: 700; font-size: 21px;
+      text-align: center; text-transform: uppercase; letter-spacing: 1px;
+      margin: 8px 0 10px;
+      position: relative; z-index: 5;
+    }
+
+    .image-section { flex: 1; min-height: 0; width: 100%; position: relative; z-index: 5; margin-bottom: 8px; }
+    .image-upload-box { width: 100%; height: 100%; background-color: #e3e0d7; cursor: pointer; overflow: hidden; position: relative; }
+    .image-file-input { display: none; }
+    .image-preview-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
+    .image-preview { width: 100%; height: 100%; background-size: cover; background-position: center; background-repeat: no-repeat; display: block; }
+    .image-upload-box::after {
+      content: 'UPLOAD PHOTO'; position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.2);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-serif); font-size: 15px; letter-spacing: 2px;
+      opacity: 0; transition: opacity 0.2s ease; z-index: 6;
+    }
+    .image-upload-box:hover::after { opacity: 1; }
+    .placeholder-state {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; color: #8a857a; z-index: 2;
+    }
+    .placeholder-state svg { width: 48px; height: 48px; }
+    .placeholder-text { font-family: var(--font-serif); font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    .image-upload-box.has-image .placeholder-state { display: none; }
+
+    .body-text {
+      font-family: var(--font-serif); font-size: 14px; font-weight: 700;
+      line-height: 1.5; text-align: center; text-transform: uppercase; letter-spacing: 0.3px;
+      padding: 2px 6px 0; position: relative; z-index: 5;
+    }
+    .body-lead { display: block; margin-bottom: 2px; }
+    .hashtag { display: block; margin-top: 8px; font-family: var(--font-serif); font-style: italic; text-transform: none; font-size: 16px; letter-spacing: 0.5px; }
+
+    @media print {
+      body { background: #fff; }
+      .image-upload-box::after, .image-file-input { display: none !important; }
+      .poster-scale-container { transform: none !important; width: 210mm !important; height: 297mm !important; box-shadow: none !important; border: none !important; position: absolute; top: 0; left: 0; right: 0; margin: 0 auto; }
+      .poster-scale-container::before { opacity: 0.1; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body>
+  <article class="poster-scale-container">
+
+    <div class="masthead" id="masthead" data-editable="text">The Wedding Post</div>
+
+    <div class="rule-thick"></div>
+
+    <div class="dateline">
+      <div id="dateline-left" data-editable="text">[City, State]</div>
+      <div id="dateline-right" data-editable="text">10th December, 2026</div>
+    </div>
+
+    <div class="rule-thin"></div>
+
+    <div class="headline" id="headline" data-editable="text">
+      <span class="hl-names">[Groom] &amp; [Bride]</span>
+      <span class="hl-sub">Are Getting Married</span>
+    </div>
+
+    <div class="subhead" id="subhead" data-editable="text">The Wedding You Won't Want to Miss!</div>
+
+    <div class="image-section">
+      <div class="image-upload-box" id="main-image-box" data-editable="image">
+        <input type="file" id="main-image-input" class="image-file-input" accept="image/*">
+        <div class="image-preview-container">
+          <div id="main-image-img" class="image-preview"></div>
+        </div>
+        <div class="placeholder-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="18" height="13" rx="2"></rect><circle cx="12" cy="13.5" r="3.5"></circle><path d="M8 7l1.4-2.5h5.2L20 7"></path></svg>
+          <div class="placeholder-text">Add Your Photo</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-thin"></div>
+
+    <div class="body-text" id="body-text" data-editable="text">
+      <span class="body-lead">Extra! Extra! Love is in the air!</span>
+      [Groom] and [Bride] joyfully announce that they will be tying the knot on the 10th day of December, in the year 2026, at [The Venue]. Dear friends and loved ones, mark your calendars and save the date &mdash; this is a celebration you won't want to miss!
+      <span class="hashtag">#NuvvuNaakuNachav</span>
+    </div>
+
+  </article>
+</body>
+</html>
