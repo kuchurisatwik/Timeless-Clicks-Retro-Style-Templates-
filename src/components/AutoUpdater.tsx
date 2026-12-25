@@ -15,10 +15,9 @@ export default function AutoUpdater() {
 
     const cleanup = (window as any).electronAPI.updater.onEvent(({ type, data }: any) => {
       console.log('Updater Event:', type, data);
-      
+
       switch (type) {
         case 'checking':
-          // Optionally show checking status, but usually better to be silent unless manually triggered
           break;
         case 'update-available':
           setStatus('available');
@@ -27,8 +26,8 @@ export default function AutoUpdater() {
           break;
         case 'update-not-available':
           if (status === 'checking') {
-             setStatus('not-available');
-             setTimeout(() => setStatus(null), 3000);
+            setStatus('not-available');
+            setTimeout(() => setStatus(null), 3000);
           }
           break;
         case 'download-progress':
@@ -62,42 +61,41 @@ export default function AutoUpdater() {
           right: '24px',
           zIndex: 9999,
           width: '320px',
-          background: 'rgba(20, 20, 25, 0.95)',
-          backdropFilter: 'blur(10px)',
-          border: '1px solid rgba(255,255,255,0.1)',
+          background: 'var(--color-surface)',
+          border: '1px solid var(--color-border)',
           borderRadius: '16px',
           padding: '20px',
-          color: '#fff',
-          boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
+          color: 'var(--color-text)',
+          boxShadow: '0 20px 48px rgba(40,36,34,0.22)',
           fontFamily: 'Inter, sans-serif'
         }}
       >
-        <button 
+        <button
           onClick={() => setStatus(null)}
-          style={{ position: 'absolute', top: '12px', right: '12px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }}
+          style={{ position: 'absolute', top: '12px', right: '12px', background: 'transparent', border: 'none', color: 'var(--color-muted)', cursor: 'pointer' }}
         >
           <X size={16} />
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-          <div style={{ 
-            width: '40px', height: '40px', borderRadius: '10px', 
-            background: 'linear-gradient(135deg, #FF4D8D, #A855F7)',
+          <div style={{
+            width: '40px', height: '40px', borderRadius: '10px',
+            background: 'linear-gradient(135deg, #762F43, #B99A65)',
             display: 'flex', alignItems: 'center', justifyContent: 'center'
           }}>
             {status === 'downloaded' ? <RefreshCw size={20} color="#fff" /> : <DownloadCloud size={20} color="#fff" />}
           </div>
           <div>
             <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600 }}>Update Available</h4>
-            <p style={{ margin: 0, fontSize: '0.8rem', color: '#aaa' }}>Version {version}</p>
+            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--color-muted)' }}>Version {version}</p>
           </div>
         </div>
 
         {status === 'available' && (
           <>
-            <div style={{ 
-              background: 'rgba(255,255,255,0.05)', borderRadius: '8px', padding: '12px', 
-              fontSize: '0.85rem', color: '#ccc', marginBottom: '16px', maxHeight: '80px', overflowY: 'auto' 
+            <div style={{
+              background: 'var(--color-beige)', borderRadius: '8px', padding: '12px',
+              fontSize: '0.85rem', color: 'var(--color-muted)', marginBottom: '16px', maxHeight: '80px', overflowY: 'auto'
             }}>
               <div dangerouslySetInnerHTML={{ __html: releaseNotes.replace(/\\n/g, '<br/>') }} />
             </div>
@@ -107,12 +105,12 @@ export default function AutoUpdater() {
                 (window as any).electronAPI.updater.download();
               }}
               style={{
-                width: '100%', padding: '10px', borderRadius: '8px', border: 'none',
-                background: '#fff', color: '#000', fontWeight: 600, cursor: 'pointer',
+                width: '100%', padding: '11px', borderRadius: '8px', border: 'none',
+                background: 'var(--color-primary)', color: '#fff', fontWeight: 600, cursor: 'pointer',
                 transition: 'background 0.2s'
               }}
-              onMouseEnter={(e) => e.currentTarget.style.background = '#eee'}
-              onMouseLeave={(e) => e.currentTarget.style.background = '#fff'}
+              onMouseEnter={(e) => e.currentTarget.style.background = 'var(--color-primary-hover)'}
+              onMouseLeave={(e) => e.currentTarget.style.background = 'var(--color-primary)'}
             >
               Download Update
             </button>
@@ -121,19 +119,19 @@ export default function AutoUpdater() {
 
         {status === 'downloading' && (
           <div style={{ marginTop: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#aaa', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--color-muted)', marginBottom: '8px' }}>
               <span>Downloading...</span>
               <span>{progress}%</span>
             </div>
-            <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', overflow: 'hidden' }}>
-              <div style={{ width: `${progress}%`, height: '100%', background: 'linear-gradient(90deg, #FF4D8D, #A855F7)', transition: 'width 0.2s ease' }} />
+            <div style={{ width: '100%', height: '6px', background: 'var(--color-beige)', borderRadius: '3px', overflow: 'hidden' }}>
+              <div style={{ width: `${progress}%`, height: '100%', background: 'linear-gradient(90deg, #762F43, #B99A65)', transition: 'width 0.2s ease' }} />
             </div>
           </div>
         )}
 
         {status === 'downloaded' && (
           <div style={{ marginTop: '8px' }}>
-            <p style={{ fontSize: '0.85rem', color: '#ccc', marginBottom: '16px' }}>
+            <p style={{ fontSize: '0.85rem', color: 'var(--color-muted)', marginBottom: '16px' }}>
               The update is ready. Restart the application to apply the changes.
             </p>
             <button
@@ -141,8 +139,8 @@ export default function AutoUpdater() {
                 (window as any).electronAPI.updater.install();
               }}
               style={{
-                width: '100%', padding: '10px', borderRadius: '8px', border: 'none',
-                background: 'linear-gradient(135deg, #10b981, #059669)', color: '#fff', 
+                width: '100%', padding: '11px', borderRadius: '8px', border: 'none',
+                background: 'var(--color-primary)', color: '#fff',
                 fontWeight: 600, cursor: 'pointer',
               }}
             >

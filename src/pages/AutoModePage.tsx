@@ -346,8 +346,8 @@ const AutoModePage: React.FC = () => {
     }}>
       <style>{`
         @keyframes autoModePulse {
-          0%, 100% { box-shadow: 0 0 30px rgba(255,77,141,0.3); }
-          50% { box-shadow: 0 0 60px rgba(255,77,141,0.6); }
+          0%, 100% { box-shadow: 0 0 30px rgba(118,47,67,0.3); }
+          50% { box-shadow: 0 0 60px rgba(118,47,67,0.6); }
         }
         @keyframes slideInAlert {
           from { transform: translateY(-20px); opacity: 0; }
@@ -375,7 +375,7 @@ const AutoModePage: React.FC = () => {
       {/* Simplified Background to prevent lag */}
       <div style={{
         position: 'absolute', inset: 0,
-        background: 'linear-gradient(135deg, #0f0a16 0%, #1a1025 100%)',
+        background: 'linear-gradient(135deg, #201C24 0%, #2A2330 100%)',
         zIndex: 0,
       }} />
 
@@ -388,11 +388,11 @@ const AutoModePage: React.FC = () => {
         display: 'flex',
         alignItems: 'center',
         gap: '12px',
-        background: 'linear-gradient(135deg, rgba(255,77,141,0.12), rgba(168,85,247,0.12))',
+        background: 'linear-gradient(135deg, rgba(118,47,67,0.12), rgba(185,154,101,0.12))',
         backdropFilter: 'blur(20px)',
         padding: '10px 24px',
         borderRadius: '24px',
-        border: '1px solid rgba(255,77,141,0.2)',
+        border: '1px solid rgba(118,47,67,0.2)',
         zIndex: 20,
         color: '#fff',
         fontSize: '0.9rem',
@@ -497,7 +497,7 @@ const AutoModePage: React.FC = () => {
         borderRadius: '12px',
         overflow: 'hidden',
         border: '1px solid rgba(255,255,255,0.1)',
-        boxShadow: '0 0 30px rgba(255,77,141,0.15)',
+        boxShadow: '0 0 30px rgba(118,47,67,0.15)',
         flexShrink: 0,
       }}>
         <iframe
@@ -521,7 +521,7 @@ const AutoModePage: React.FC = () => {
           <div style={{
             position: 'absolute',
             inset: 0,
-            background: 'rgba(15,10,22,0.6)',
+            background: 'rgba(32,28,36,0.6)',
             backdropFilter: 'blur(4px)',
             display: 'flex',
             flexDirection: 'column',
@@ -533,7 +533,7 @@ const AutoModePage: React.FC = () => {
             <div style={{
               width: '40px', height: '40px',
               border: '3px solid rgba(255,255,255,0.2)',
-              borderTop: '3px solid #FF4D8D',
+              borderTop: '3px solid #762F43',
               borderRadius: '50%',
               animation: 'spin 1s linear infinite',
             }} />
@@ -547,7 +547,7 @@ const AutoModePage: React.FC = () => {
           <div style={{
             position: 'absolute',
             inset: 0,
-            background: 'rgba(15,10,22,0.7)',
+            background: 'rgba(32,28,36,0.7)',
             backdropFilter: 'blur(4px)',
             display: 'flex',
             flexDirection: 'column',
@@ -618,7 +618,7 @@ const AutoModePage: React.FC = () => {
             border: 'none',
             background: (isPrinting || !photoReady)
               ? 'rgba(255,255,255,0.1)'
-              : 'linear-gradient(135deg, #FF7A59, #FF4D8D, #A855F7)',
+              : 'linear-gradient(135deg, #B99A65, #762F43, #B99A65)',
             color: '#fff',
             fontSize: '1.1rem',
             fontWeight: 700,
@@ -629,20 +629,20 @@ const AutoModePage: React.FC = () => {
             transition: 'all 0.3s',
             boxShadow: (isPrinting || !photoReady)
               ? 'none'
-              : '0 8px 32px rgba(255,77,141,0.5)',
+              : '0 8px 32px rgba(118,47,67,0.5)',
             opacity: (isPrinting || !photoReady) ? 0.5 : 1,
             animation: photoReady && !isPrinting ? 'autoModePulse 2s ease-in-out infinite' : 'none',
           }}
           onMouseEnter={e => {
             if (!isPrinting && photoReady) {
               e.currentTarget.style.transform = 'translateY(-3px) scale(1.05)';
-              e.currentTarget.style.boxShadow = '0 12px 40px rgba(255,77,141,0.6)';
+              e.currentTarget.style.boxShadow = '0 12px 40px rgba(118,47,67,0.6)';
             }
           }}
           onMouseLeave={e => {
             if (!isPrinting && photoReady) {
               e.currentTarget.style.transform = 'translateY(0) scale(1)';
-              e.currentTarget.style.boxShadow = '0 8px 32px rgba(255,77,141,0.5)';
+              e.currentTarget.style.boxShadow = '0 8px 32px rgba(118,47,67,0.5)';
             }
           }}
         >
