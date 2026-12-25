@@ -17,6 +17,7 @@
     "@awesome-cordova-plugins/background-mode": "^9.2.0",
     "@awesome-cordova-plugins/core": "^9.2.0",
     "@awesome-cordova-plugins/printer": "^9.2.0",
+    "@capacitor/app": "^8.0.0",
     "@capacitor/core": "^8.4.0",
     "@capacitor/filesystem": "^8.1.2",
     "@capacitor/preferences": "^8.0.1",
