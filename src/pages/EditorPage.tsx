@@ -219,18 +219,17 @@ const EditorPage: React.FC = () => {
   // Convert a touch/pointer coordinate into main-document screen pixels.
   // Touches that land inside the iframe arrive in the iframe's own (unscaled)
   // coordinate space, so we remap them through the iframe's on-screen rect.
-  const screenFromClient = (cx: number, cy: number, fromIframe: boolean) => {
-    if (!fromIframe) return { x: cx, y: cy };
-    const r = iframeRef.current?.getBoundingClientRect();
-    if (!r) return { x: cx, y: cy };
-    return { x: r.left + cx * (r.width / POSTER_W), y: r.top + cy * (r.height / POSTER_H) };
-  };
+  // Finger positions use Touch.screenX/screenY — physical screen pixels that do NOT
+  // depend on the poster's CSS transform. Measuring in this fixed frame avoids the
+  // feedback loop (reading a transformed element's rect while transforming it) that
+  // made the pinch jitter. Only ratios and deltas are used, so the origin is irrelevant.
+  const touchPoint = (t: Touch) => ({ x: t.screenX, y: t.screenY });
 
   const onGestureStart = (e: TouchEvent, fromIframe: boolean) => {
     const g = gestureRef.current;
-    if (e.touches.length === 2) {
-      const a = screenFromClient(e.touches[0].clientX, e.touches[0].clientY, fromIframe);
-      const b = screenFromClient(e.touches[1].clientX, e.touches[1].clientY, fromIframe);
+    if (e.touches.length >= 2) {
+      const a = touchPoint(e.touches[0]);
+      const b = touchPoint(e.touches[1]);
       g.mode = 'pinch';
       g.startDist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
       g.prevMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -250,7 +249,7 @@ const EditorPage: React.FC = () => {
       }
       if (eligible) {
         g.mode = 'pan';
-        g.prevPoint = screenFromClient(e.touches[0].clientX, e.touches[0].clientY, fromIframe);
+        g.prevPoint = touchPoint(e.touches[0]);
         g.moved = false;
       } else {
         g.mode = 'none';
@@ -258,29 +257,24 @@ const EditorPage: React.FC = () => {
     }
   };
 
-  const onGestureMove = (e: TouchEvent, fromIframe: boolean) => {
+  const onGestureMove = (e: TouchEvent) => {
     const g = gestureRef.current;
     if (g.mode === 'pinch' && e.touches.length >= 2) {
       e.preventDefault();
-      const a = screenFromClient(e.touches[0].clientX, e.touches[0].clientY, fromIframe);
-      const b = screenFromClient(e.touches[1].clientX, e.touches[1].clientY, fromIframe);
+      const a = touchPoint(e.touches[0]);
+      const b = touchPoint(e.touches[1]);
       const dist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
       const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      const ws = workspaceRef.current;
-      if (!ws) return;
-      const r = ws.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
       const newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomRef.current * (dist / g.startDist)));
-      const k = newZoom / zoomRef.current;
-      // Keep the point under the finger midpoint fixed while scaling (zoom around midpoint).
-      const nx = mid.x - cx - k * (g.prevMid.x - cx - panRef.current.x);
-      const ny = mid.y - cy - k * (g.prevMid.y - cy - panRef.current.y);
-      applyTransform(newZoom, nx, ny);
+      const f = newZoom / zoomRef.current;        // actual scale change (after clamping)
+      const dx = mid.x - g.prevMid.x;              // two-finger drag = pan
+      const dy = mid.y - g.prevMid.y;
+      // Scale about the workspace centre (pan * f) then translate by the finger drag.
+      applyTransform(newZoom, panRef.current.x * f + dx, panRef.current.y * f + dy);
       g.startDist = dist;
       g.prevMid = mid;
     } else if (g.mode === 'pan' && e.touches.length === 1) {
-      const p = screenFromClient(e.touches[0].clientX, e.touches[0].clientY, fromIframe);
+      const p = touchPoint(e.touches[0]);
       const dx = p.x - g.prevPoint.x;
       const dy = p.y - g.prevPoint.y;
       if (!g.moved && Math.hypot(dx, dy) < 6) return; // ignore micro-movement so taps still register
@@ -302,20 +296,12 @@ const EditorPage: React.FC = () => {
     }
   };
 
-  const onWheelZoom = (e: WheelEvent, fromIframe: boolean) => {
+  const onWheelZoom = (e: WheelEvent) => {
     e.preventDefault();
-    const ws = workspaceRef.current;
-    if (!ws) return;
-    const r = ws.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
     const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
     const newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomRef.current * factor));
-    const k = newZoom / zoomRef.current;
-    const m = screenFromClient(e.clientX, e.clientY, fromIframe);
-    const nx = m.x - cx - k * (m.x - cx - panRef.current.x);
-    const ny = m.y - cy - k * (m.y - cy - panRef.current.y);
-    applyTransform(newZoom, nx, ny);
+    const f = newZoom / zoomRef.current;
+    applyTransform(newZoom, panRef.current.x * f, panRef.current.y * f);
   };
 
   gestureHandlersRef.current = {
@@ -1376,7 +1362,7 @@ const EditorPage: React.FC = () => {
           onClick={() => navigate('/')}
           title="Back to templates"
           style={{
-            position: 'absolute', top: isMobile ? '12px' : '20px', left: isMobile ? '12px' : '20px', zIndex: 20,
+            position: 'absolute', top: isMobile ? 'calc(16px + env(safe-area-inset-top))' : '20px', left: isMobile ? '12px' : '20px', zIndex: 20,
             width: '40px', height: '40px', borderRadius: '50%',
             border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(18,12,26,0.7)',
             backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', color: '#fff',
@@ -1418,7 +1404,7 @@ const EditorPage: React.FC = () => {
         {/* Undo/Redo Controls - Floating Top Right */}
         <div style={{
           position: 'absolute',
-          top: isMobile ? '12px' : '24px',
+          top: isMobile ? 'calc(16px + env(safe-area-inset-top))' : '24px',
           right: isMobile ? '12px' : '24px',
           zIndex: 10,
           display: 'flex',
