@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Camera, X } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
+import { Camera as CapCamera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { fetchPhotos, subscribeToPhotoChanges, getDisplayUrl } from '../services/photoService';
 
 const IconAddPhoto: React.FC<{ size?: number }> = ({ size = 18 }) => (
@@ -16,15 +18,16 @@ const IconAddPhoto: React.FC<{ size?: number }> = ({ size = 18 }) => (
 interface InboxModalProps {
   onClose: () => void;
   onSelectPhoto: (photoUrl: string) => void;
-  // Optional legacy callback; the modal now opens the device photo picker itself.
+  // Optional legacy callback; the modal now opens the device camera / picker itself.
   onUploadFromDevice?: () => void;
 }
 
 const InboxModal: React.FC<InboxModalProps> = ({ onClose, onSelectPhoto }) => {
   const [photos, setPhotos] = useState<string[]>([]);
-  const [devicePhotos, setDevicePhotos] = useState<string[]>([]); // picked from the phone this session (data URLs)
+  const [devicePhotos, setDevicePhotos] = useState<string[]>([]); // taken/picked this session (data URLs)
   const [loading, setLoading] = useState(true);
   const cleanupRef = useRef<(() => void) | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const deviceInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -33,18 +36,36 @@ const InboxModal: React.FC<InboxModalProps> = ({ onClose, onSelectPhoto }) => {
     return () => { if (cleanupRef.current) cleanupRef.current(); };
   }, []);
 
-  // Open the native photo picker (shows ALL device photos) and add the chosen ones to the grid.
-  const handleDeviceFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const addPhoto = (url: string) => {
+    if (url) setDevicePhotos(prev => (prev.includes(url) ? prev : [url, ...prev]));
+  };
+
+  // Gallery picker (and web camera fallback): each file becomes a data URL in the grid.
+  const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     files.forEach(file => {
       const reader = new FileReader();
-      reader.onload = ev => {
-        const url = ev.target?.result as string;
-        if (url) setDevicePhotos(prev => (prev.includes(url) ? prev : [url, ...prev]));
-      };
+      reader.onload = ev => addPhoto(ev.target?.result as string);
       reader.readAsDataURL(file);
     });
     e.target.value = '';
+  };
+
+  // Take Photo: native in-app camera via @capacitor/camera; on web/desktop fall back
+  // to the capture file input. The plugin requests the CAMERA permission the first time.
+  const takePhoto = async () => {
+    if (!Capacitor.isNativePlatform()) { cameraInputRef.current?.click(); return; }
+    try {
+      const photo = await CapCamera.getPhoto({
+        source: CameraSource.Camera,
+        resultType: CameraResultType.DataUrl,
+        quality: 90,
+        correctOrientation: true,
+      });
+      if (photo.dataUrl) addPhoto(photo.dataUrl);
+    } catch {
+      // user cancelled or denied permission — nothing to do
+    }
   };
 
   const total = devicePhotos.length + photos.length;
@@ -67,8 +88,10 @@ const InboxModal: React.FC<InboxModalProps> = ({ onClose, onSelectPhoto }) => {
     }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
+      {/* Web/desktop camera fallback (native uses @capacitor/camera instead) */}
+      <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleFiles} style={{ display: 'none' }} />
       {/* Native photo picker — shows all device photos, allows multi-select */}
-      <input ref={deviceInputRef} type="file" accept="image/*" multiple onChange={handleDeviceFiles} style={{ display: 'none' }} />
+      <input ref={deviceInputRef} type="file" accept="image/*" multiple onChange={handleFiles} style={{ display: 'none' }} />
 
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -89,7 +112,7 @@ const InboxModal: React.FC<InboxModalProps> = ({ onClose, onSelectPhoto }) => {
             </div>
             <div>
               <h2 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--color-text)' }} className="heading-font">Photos</h2>
-              <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--color-muted)' }}>Pick from all your device photos</p>
+              <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--color-muted)' }}>Take a photo or pick from your gallery</p>
             </div>
           </div>
           <button onClick={onClose} aria-label="Close" style={{ background: 'var(--color-beige)', border: 'none', borderRadius: '50%', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-muted)', cursor: 'pointer' }}>
@@ -103,11 +126,17 @@ const InboxModal: React.FC<InboxModalProps> = ({ onClose, onSelectPhoto }) => {
             <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-muted)' }}>Loading photos...</div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px' }}>
-              {/* Add-from-phone tile (always first) */}
+              {/* Take Photo tile (primary) */}
+              <button onClick={takePhoto}
+                style={{ aspectRatio: '1', borderRadius: '12px', border: 'none', background: 'var(--color-primary)', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', fontWeight: 600 }}>
+                <Camera size={28} />
+                <span style={{ fontSize: '0.8rem', textAlign: 'center' }}>Take Photo</span>
+              </button>
+              {/* Choose from gallery tile */}
               <button onClick={() => deviceInputRef.current?.click()}
                 style={{ aspectRatio: '1', borderRadius: '12px', border: '2px dashed var(--color-champagne)', background: 'var(--color-beige)', color: 'var(--color-primary)', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', fontWeight: 600 }}>
                 <IconAddPhoto size={28} />
-                <span style={{ fontSize: '0.8rem' }}>Choose from Phone</span>
+                <span style={{ fontSize: '0.8rem', textAlign: 'center' }}>Choose from Phone</span>
               </button>
               {devicePhotos.map((src, i) => <PhotoCard key={`d${i}`} src={src} />)}
               {photos.map((url, i) => <PhotoCard key={`p${i}`} src={getDisplayUrl(url)} />)}
@@ -116,18 +145,24 @@ const InboxModal: React.FC<InboxModalProps> = ({ onClose, onSelectPhoto }) => {
 
           {!loading && total === 0 && (
             <div style={{ marginTop: '18px', textAlign: 'center', color: 'var(--color-muted)', fontSize: '0.85rem', lineHeight: 1.5 }}>
-              Tap <strong style={{ color: 'var(--color-primary)' }}>Choose from Phone</strong> to browse all the photos on your device.
+              Tap <strong style={{ color: 'var(--color-primary)' }}>Take Photo</strong> to use your camera, or <strong style={{ color: 'var(--color-primary)' }}>Choose from Phone</strong> to pick from your gallery.
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div style={{ padding: '16px 24px', borderTop: '1px solid var(--color-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--color-beige)' }}>
-          <span style={{ fontSize: '0.85rem', color: 'var(--color-muted)' }}>{total} {total === 1 ? 'photo' : 'photos'}</span>
-          <button onClick={() => deviceInputRef.current?.click()} style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--color-primary)', border: 'none', color: '#fff', padding: '10px 16px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600 }}>
-            <IconAddPhoto size={16} />
-            Choose from Phone
-          </button>
+        <div style={{ padding: '16px 24px', borderTop: '1px solid var(--color-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', backgroundColor: 'var(--color-beige)' }}>
+          <span style={{ fontSize: '0.85rem', color: 'var(--color-muted)', whiteSpace: 'nowrap' }}>{total} {total === 1 ? 'photo' : 'photos'}</span>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button onClick={takePhoto} style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'var(--color-primary)', border: 'none', color: '#fff', padding: '10px 14px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.88rem', fontWeight: 600 }}>
+              <Camera size={16} />
+              Take Photo
+            </button>
+            <button onClick={() => deviceInputRef.current?.click()} style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)', color: 'var(--color-text)', padding: '10px 14px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.88rem', fontWeight: 600 }}>
+              <IconAddPhoto size={16} />
+              Choose
+            </button>
+          </div>
         </div>
       </motion.div>
       <style>{`
